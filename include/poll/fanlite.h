@@ -2842,7 +2842,7 @@ static void afl_passo_1(void)
 	/* Relogio real permanente no Guarda */
 	const u32 dt_ms = afl_dt_ms();
 
-	double t1, t2; afl_leitura(&t1, &t2);
+	double t1, t2; afl_leitura(&t1, &t2); publish_sensors(t1, t2, old_fan);
 	/* Tendencia independente do Guarda (~15 s) para engines com DFAN_EF_GD_TREND */
 	{
 		afl_gd_tc[afl_gd_idx] = t1; afl_gd_tr[afl_gd_idx] = t2;

@@ -226,6 +226,28 @@ static void press_accept_button(void)
 
 static CellPadData pad_data;
 
+// Read all controllers: use the first one with a button pressed, otherwise the first one with new data
+static bool read_pads(const CellPadInfo2 *padinfo)
+{
+	CellPadData data;
+	pad_data.len = 0;
+
+	for(u8 p = 0; p < 8; p++)
+	{
+		if(padinfo->port_status[p] != CELL_PAD_STATUS_CONNECTED) continue;
+
+		data.len = 0;
+		if((cellPadGetData(p, &data) != CELL_PAD_OK) || (data.len <= 0)) continue;
+
+		bool pressed = (data.button[CELL_PAD_BTN_OFFSET_DIGITAL1] | data.button[CELL_PAD_BTN_OFFSET_DIGITAL2]) != 0;
+
+		if(pressed || (pad_data.len == 0)) pad_data = data;
+		if(pressed) break;
+	}
+
+	return (pad_data.len > 0);
+}
+
 static CellPadData pad_read(void)
 {
 	pad_data.len = 0;
@@ -234,14 +256,23 @@ static CellPadData pad_read(void)
 	if(cellPadGetInfo2(&padinfo) == CELL_OK)
 		for(u8 n = 0; n < 20; n++)
 		{
-			for(u8 p = 0; p < 8; p++)
-				if((padinfo.port_status[p] == CELL_PAD_STATUS_CONNECTED) && (cellPadGetData(p, &pad_data) == CELL_PAD_OK) && (pad_data.len > 0)) return pad_data;
+			if(read_pads(&padinfo)) return pad_data;
 
 			sys_ppu_thread_usleep(10000);
 		}
 
 	pad_data.button[CELL_PAD_BTN_OFFSET_DIGITAL1] = pad_data.button[CELL_PAD_BTN_OFFSET_DIGITAL2] = 0;
 	return pad_data;
+}
+
+static bool is_pad_connected(void)
+{
+	CellPadInfo2 padinfo;
+	if(cellPadGetInfo2(&padinfo) == CELL_OK)
+		for(u8 p = 0; p < 8; p++)
+			if(padinfo.port_status[p] == CELL_PAD_STATUS_CONNECTED) return true;
+
+	return false;
 }
 
 static bool is_pressed(u32 buttons)

@@ -1,6 +1,6 @@
 PlayStation 3 Fan Control and Per-game Overclock or Underclock Modular
 
-pkg folder: last build update: 2026-12-23 
+pkg folder: last build update: 2027-01-01 
 
 
 
